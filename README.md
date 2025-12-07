@@ -31,8 +31,6 @@ This repo uses python 3.6 and the following PyTorch packages:
 - torch-sparse==0.4.0
 - torchvision==0.4.0
 
-I also use [comet.ml](https://www.comet.ml/site/) for experiment tracking
-
 ## Included Datasets
 
 The included datasets are a twitter asian prejudice [dataset](https://arxiv.org/abs/2005.03909), reuters 8, and AG's news topic classification [dataset](https://github.com/mhjabreel/CharCnn_Keras/tree/master/data/ag_news_csv).
@@ -46,11 +44,49 @@ The following is an example of the constructed text graph for the twitter datase
 
 ## Running the model
 
-To run the model simply change the model and dataset configurations in `config.py`. You can also enter your own cometml information to see the results and experiment running in the browser. 
+To run the model simply change the model and dataset configurations in `config.py`. 
 After model configuration, simply run 
 ```
 $ python main.py
 ```
+
+### Graph Building Modes
+
+This implementation supports two graph building modes:
+
+**1. Unified Graph Mode (Default)**
+- Builds a single graph containing all documents
+- All splits share the same graph structure
+- Original Text-GCN approach
+
+```bash
+python main.py --num_epochs 50
+```
+
+**2. Separate Graphs Mode**
+- Builds independent graphs for train/val/test
+- Vocabulary built from training data only
+- Prevents data leakage between splits
+
+```bash
+python main.py --num_epochs 50 --use_separate_graphs
+```
+
+For detailed information about both modes, see [GRAPH_MODES.md](GRAPH_MODES.md).
+
+### Automatic Visualization
+
+The training pipeline automatically generates comprehensive plots and metrics:
+
+- **Loss curves** (training and validation)
+- **AUC curves** (for multi-label classification)
+- **Per-label performance**
+- **Comprehensive training summary**
+- **Test metrics bar charts**
+
+All plots are saved to `logs/<experiment>/plots/` after training.
+
+See [PLOTTING_GUIDE.md](PLOTTING_GUIDE.md) for detailed documentation.
 
 ## Results
 Some initial results I have obtained using hyperparameters from the TextGCN paper are
