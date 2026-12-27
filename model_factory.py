@@ -26,7 +26,9 @@ def create_text_gnn(layer_info, dataset):
     weights = None
     if layer_info["class_weights"].lower() == "true":
         counts = Counter(dataset.label_inds[dataset.node_ids])
-        weights = len(counts) * [0]
+        # A split can omit labels, but the classifier still predicts every class.
+        # Keep unit weight for unseen labels when evaluating held-out examples.
+        weights = [1.0] * len(dataset.label_dict)
         min_weight = min(counts.values())
         for k, v in counts.items():
             weights[k] = min_weight / float(v)
